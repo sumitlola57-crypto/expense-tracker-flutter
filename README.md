@@ -99,7 +99,7 @@ Since the release APK exceeds convenient GitHub file sizes, it's hosted on Googl
 
 ## 🎥 Demo Video
 
-https://drive.google.com/file/d/1nhW12SvbMQkhAJ8s-8X5OUe16Lo_UbVf/view?usp=sharing
+https://drive.google.com/drive/folders/1EqV_s7M9ec5p3PhsK45ugf8YqBw2SYq2?usp=sharing
 
 ## ✅ Success Criteria Checklist
 
