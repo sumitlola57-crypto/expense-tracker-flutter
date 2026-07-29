@@ -3,18 +3,28 @@ import 'package:provider/provider.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'screens/home_screen.dart';
 import 'providers/expense_provider.dart';
+import 'providers/theme_provider.dart';
 import 'models/expense.dart';
+import 'providers/budget_provider.dart';
+import '../providers/profile_provider.dart';
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Hive.initFlutter();
   Hive.registerAdapter(ExpenseAdapter());
-  final box = await Hive.openBox<Expense>('expenses');
+  final expenseBox = await Hive.openBox<Expense>('expenses');
+  final settingsBox = await Hive.openBox('settings');
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => ExpenseProvider(box),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ExpenseProvider(expenseBox)),
+        ChangeNotifierProvider(create: (_) => ThemeProvider(settingsBox)),
+        ChangeNotifierProvider(create: (_) => BudgetProvider(settingsBox)),
+        ChangeNotifierProvider(create: (_) => ProfileProvider(settingsBox)),
+      ],
       child: const MyApp(),
     ),
   );
@@ -25,9 +35,11 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = context.watch<ThemeProvider>();
+
     return MaterialApp(
       title: 'Expense Tracker',
-      themeMode: ThemeMode.system, // we'll make this switchable next
+      themeMode: themeProvider.themeMode,
       theme: ThemeData(
         useMaterial3: true,
         colorSchemeSeed: const Color(0xFF6750A4),

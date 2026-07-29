@@ -5,7 +5,9 @@ import '../providers/expense_provider.dart';
 import '../utils/category_style.dart';
 
 class AddExpenseScreen extends StatefulWidget {
-  const AddExpenseScreen({super.key});
+  final Expense? existingExpense;
+
+  const AddExpenseScreen({super.key, this.existingExpense});
 
   @override
   State<AddExpenseScreen> createState() => _AddExpenseScreenState();
@@ -13,13 +15,27 @@ class AddExpenseScreen extends StatefulWidget {
 
 class _AddExpenseScreenState extends State<AddExpenseScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
-  final _amountController = TextEditingController();
+  late final TextEditingController _titleController;
+  late final TextEditingController _amountController;
 
-  String _selectedCategory = 'Food';
-  DateTime _selectedDate = DateTime.now();
+  late String _selectedCategory;
+  late DateTime _selectedDate;
 
   final List<String> _categories = ['Food', 'Travel', 'Bills', 'Shopping'];
+
+  bool get _isEditing => widget.existingExpense != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existingExpense;
+    _titleController = TextEditingController(text: existing?.title ?? '');
+    _amountController = TextEditingController(
+      text: existing != null ? existing.amount.toString() : '',
+    );
+    _selectedCategory = existing?.category ?? 'Food';
+    _selectedDate = existing?.date ?? DateTime.now();
+  }
 
   @override
   void dispose() {
@@ -44,23 +60,43 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
   void _submitForm() {
     if (_formKey.currentState!.validate()) {
-      final newExpense = Expense(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        title: _titleController.text,
-        amount: double.parse(_amountController.text),
-        category: _selectedCategory,
-        date: _selectedDate,
-      );
+      final provider = context.read<ExpenseProvider>();
 
-      context.read<ExpenseProvider>().addExpense(newExpense);
+      if (_isEditing) {
+        final updatedExpense = Expense(
+          id: widget.existingExpense!.id,
+          title: _titleController.text,
+          amount: double.parse(_amountController.text),
+          category: _selectedCategory,
+          date: _selectedDate,
+        );
+        provider.updateExpense(updatedExpense);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          content: Text('Saved: ${newExpense.title} - ₹${newExpense.amount}'),
-        ),
-      );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            content: Text('Updated: ${updatedExpense.title}'),
+          ),
+        );
+      } else {
+        final newExpense = Expense(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          title: _titleController.text,
+          amount: double.parse(_amountController.text),
+          category: _selectedCategory,
+          date: _selectedDate,
+        );
+        provider.addExpense(newExpense);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            content: Text('Saved: ${newExpense.title} - ₹${newExpense.amount}'),
+          ),
+        );
+      }
 
       Navigator.pop(context);
     }
@@ -69,7 +105,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Expense')),
+      appBar: AppBar(title: Text(_isEditing ? 'Edit Expense' : 'Add Expense')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Form(
@@ -182,10 +218,13 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               const SizedBox(height: 24),
               FilledButton.icon(
                 onPressed: _submitForm,
-                icon: const Icon(Icons.check),
-                label: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text('Save Expense', style: TextStyle(fontSize: 16)),
+                icon: Icon(_isEditing ? Icons.save : Icons.check),
+                label: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    _isEditing ? 'Update Expense' : 'Save Expense',
+                    style: const TextStyle(fontSize: 16),
+                  ),
                 ),
               ),
             ],

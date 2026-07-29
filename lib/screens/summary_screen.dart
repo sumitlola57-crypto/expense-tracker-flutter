@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../providers/expense_provider.dart';
 import '../utils/category_style.dart';
+import '../providers/budget_provider.dart';
 
 class SummaryScreen extends StatelessWidget {
   const SummaryScreen({super.key});
@@ -97,6 +98,87 @@ class SummaryScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Budget Tracker',
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                    ),
+                    const SizedBox(height: 16),
+                    ...categoryTotals.entries.map((entry) {
+                      final budgetProvider = context.watch<BudgetProvider>();
+                      final budget = budgetProvider.budgetFor(entry.key);
+                      final spent = entry.value;
+                      final color = CategoryStyle.colorFor(entry.key);
+
+                      if (budget == 0) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            children: [
+                              Icon(CategoryStyle.iconFor(entry.key), size: 18, color: color),
+                              const SizedBox(width: 8),
+                              Text('${entry.key}: no budget set'),
+                            ],
+                          ),
+                        );
+                      }
+
+                      final ratio = (spent / budget).clamp(0.0, 1.5);
+                      final isOver = spent > budget;
+                      final barColor = isOver
+                          ? Colors.red
+                          : (ratio > 0.7 ? Colors.orange : Colors.green);
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(entry.key, style: const TextStyle(fontWeight: FontWeight.w500)),
+                                Text(
+                                  '₹${spent.toStringAsFixed(0)} / ₹${budget.toStringAsFixed(0)}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: isOver ? Colors.red : null,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: LinearProgressIndicator(
+                                value: ratio.clamp(0.0, 1.0),
+                                minHeight: 8,
+                                backgroundColor: barColor.withOpacity(0.15),
+                                valueColor: AlwaysStoppedAnimation<Color>(barColor),
+                              ),
+                            ),
+                            if (isOver)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  'Over budget by ₹${(spent - budget).toStringAsFixed(0)}',
+                                  style: const TextStyle(color: Colors.red, fontSize: 12),
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    }),
                   ],
                 ),
               ),
