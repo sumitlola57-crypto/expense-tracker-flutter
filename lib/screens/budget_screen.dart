@@ -35,9 +35,20 @@ class BudgetScreen extends StatelessWidget {
                     ? 'Budget: ₹${currentBudget.toStringAsFixed(0)}'
                     : 'No budget set',
               ),
-              trailing: TextButton(
-                onPressed: () => _showBudgetDialog(context, category, currentBudget),
-                child: Text(currentBudget > 0 ? 'Edit' : 'Set'),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton(
+                    onPressed: () => _showBudgetDialog(context, category, currentBudget),
+                    child: Text(currentBudget > 0 ? 'Edit' : 'Set'),
+                  ),
+                  if (currentBudget > 0)
+                    IconButton(
+                      tooltip: 'Remove budget',
+                      icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                      onPressed: () => _confirmRemoveBudget(context, category),
+                    ),
+                ],
               ),
             ),
           );
@@ -80,6 +91,31 @@ class BudgetScreen extends StatelessWidget {
               Navigator.pop(ctx);
             },
             child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmRemoveBudget(BuildContext context, String category) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Remove $category Budget?'),
+        content: const Text('This will clear the budget limit for this category.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () {
+              ctx.read<BudgetProvider>().removeBudget(category);
+              Navigator.pop(ctx);
+            },
+            child: const Text('Remove'),
           ),
         ],
       ),

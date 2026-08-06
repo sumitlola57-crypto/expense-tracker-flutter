@@ -1,0 +1,3 @@
+- `[x]` Fix `share_plus` API usage in `lib/utils/export_helper.dart`
+- `[x]` Verify fix with `flutter analyze`
+- `[x]` Create walkthrough

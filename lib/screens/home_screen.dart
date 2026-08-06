@@ -9,6 +9,7 @@ import 'budget_screen.dart';
 import '../providers/profile_provider.dart';
 import '../widgets/gradient_background.dart';
 import '../widgets/glass_card.dart';
+import 'data_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -73,6 +74,16 @@ class HomeScreen extends StatelessWidget {
             ),
             onPressed: () {
               context.read<ThemeProvider>().toggleTheme();
+            },
+          ),
+          IconButton(
+            tooltip: 'View & export data',
+            icon: Icon(Icons.storage_outlined, size: 24, color: textColor),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const DataScreen()),
+              );
             },
           ),
           IconButton(
